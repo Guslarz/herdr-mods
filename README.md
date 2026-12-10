@@ -10,7 +10,7 @@ Własne mody, layout i skróty klawiszowe herdr-app.
 | `mods/scratchpads/` | własny mod | panel Scratchpad: pliki scratchpadów sesji Claude Code z bieżącej przestrzeni — [README](mods/scratchpads/README.md) |
 | `mods/tabs-review/` | klon wbudowanego moda `tabs` (0.1.20) | pasek zakładek z przyciskiem „Scratchpad” — [README](mods/tabs-review/README.md) |
 | `layouts/main-review.json` | klon wbudowanego layoutu `main` (0.1.18) | layout, który łączy trzy mody powyżej — [README](layouts/README.md) |
-| `keys.json` | skróty klawiszowe | domyślne skróty + `ctrl-shift-a` (Claude Code w nowej zakładce) |
+| `keys.json` | skróty klawiszowe | w układzie `main-review` skrót `ctrl-shift-a` otwiera kartę z domyślnym agentem wybranym w **Settings → Look → Domyślny agent** |
 
 Klony nie dostają aktualizacji z herdr-app. Po aktualizacji wbudowanych `changes`, `tabs` albo `main` zmiany trzeba przenieść ręcznie (wersja źródłowa w `cloned_from` w `mod.json` / layoucie).
 

@@ -1,6 +1,7 @@
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex, ScrollHandle } from "gpui-base";
 import { spaces, panes, run, openOverlay, theme, window, shared, layout, settings } from "herdr";
+import { knownAgents, layoutOptions, nextCommand, notify } from "herdr";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -28,7 +29,25 @@ function label(tab, lead) {
 }
 
 export default class Tabs extends View {
-  init() {
+  init(_props, cx) {
+    cx.spawn(async () => {
+      for (;;) {
+        if (await nextCommand() !== "launch-default-agent") continue;
+        const space = spaces().find(space => space.active);
+        const key = this.defaultAgent;
+        try {
+          const agents = await knownAgents({ on: space?.machine });
+          const agent = agents.find(agent => agent.key === key && agent.installed);
+          if (agent) {
+            run("tab.new", { space: space?.id, argv: agent.run });
+          } else {
+            notify({ title: "Domyślny agent jest niedostępny", body: key, level: "warning" });
+          }
+        } catch {
+          notify({ title: "Nie udało się sprawdzić dostępności agenta", level: "error" });
+        }
+      }
+    });
     this.pressed = null;
     this.scroll = ScrollHandle.new();
     try { this.panels = JSON.parse(localStorage.getItem("panels") ?? "{}"); } catch { this.panels = {}; }
@@ -88,6 +107,7 @@ export default class Tabs extends View {
   }
 
   render() {
+    this.defaultAgent = layoutOptions().default_agent ?? "codex";
     const t = theme();
     const space = spaces().find(p => p.active);
     const shown = space?.tabs ?? [];

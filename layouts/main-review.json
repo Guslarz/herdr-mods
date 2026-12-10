@@ -1,5 +1,18 @@
 {
   "id": "root",
+  "options": {
+    "default_agent": {
+      "kind": "choice",
+      "label": "Domyślny agent",
+      "description": "Ctrl+Shift+A otwiera nową kartę z wybranym agentem.",
+      "default": "codex",
+      "choices": [
+        { "value": "codex", "label": "Codex" },
+        { "value": "claude", "label": "Claude Code" },
+        { "value": "opencode", "label": "OpenCode" }
+      ]
+    }
+  },
   "cloned_from": {
     "name": "main",
     "version": "0.1.18"

@@ -1,4 +1,7 @@
 {
+  "layout:main-review": {
+    "ctrl-shift-a": "tabs-review.launch-default-agent"
+  },
   "global": {
     "alt-1": "space.select:1",
     "alt-2": "space.select:2",
@@ -58,15 +61,7 @@
     "ctrl-shift-z": "pane.zoom",
     "ctrl-shift-l": "layout.switch",
     "f2": "tab.rename",
-    "shift-f2": "space.rename",
-    "ctrl-shift-a": {
-      "command": "tab.new",
-      "args": {
-        "argv": [
-          "claude"
-        ]
-      }
-    }
+    "shift-f2": "space.rename"
   },
   "terminal": {
     "ctrl-backspace": "send:\u0017",
