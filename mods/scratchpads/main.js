@@ -4,6 +4,17 @@ import { View, div, image, svg } from "gpui-kit";
 import { v_flex, h_flex, Editor, EditorState, TextView, Scrollbar } from "gpui-base";
 import { spaces, agents, exec, readTextFile, theme, settings, window, appHome } from "herdr";
 
+// Herdr on Windows keeps its mods outside the WSL environment used by exec().
+async function shellAppHome() {
+  const path = appHome();
+  if (!/^[a-z]:[\\/]/i.test(path)) return path;
+  const result = await exec("wslpath", ["-u", path]);
+  if (result.code !== 0 || !result.stdout.trim()) {
+    throw new Error(result.stderr.trim() || "Cannot locate the Herdr app folder from WSL");
+  }
+  return result.stdout.trim();
+}
+
 const PREVIEW = "data/scratchpads/preview";
 const LANG = { ts: "js", tsx: "js", mts: "js", cts: "js", jsx: "js", mjs: "js", toml: "yaml", jsonc: "json", svelte: "html", vue: "html", tpl: "html", htm: "html", log: "txt", patch: "diff" };
 const IMAGES = new Set(["png", "jpg", "jpeg", "gif", "webp", "bmp", "svg"]);
@@ -51,7 +62,7 @@ export default class Scratchpads extends View {
     this.resolving = true;
     cx.spawn(async (cx) => {
       try {
-        const r = list.length ? await exec("sh", [`${appHome()}/mods/scratchpads/resolve.sh`, ...list.map((a) => a.address)]) : { code: 0, stdout: "" };
+        const r = list.length ? await exec("sh", [`${await shellAppHome()}/mods/scratchpads/resolve.sh`, ...list.map((a) => a.address)]) : { code: 0, stdout: "" };
         if (r.code !== 0) throw new Error(r.stderr.trim() || "resolve.sh failed");
         const found = new Map(r.stdout.split("\n").filter(Boolean).map((l) => JSON.parse(l)).map((s) => [s.terminal, s]));
         this.sessions = list.filter((a) => found.has(a.address)).map((a) => ({ ...found.get(a.address), agent: a }));
@@ -108,7 +119,7 @@ export default class Scratchpads extends View {
       let preview;
       try {
         if (kind === "image") {
-          const id = `${Date.now()}.${ext(path)}`, dir = `${appHome()}/${PREVIEW}`;
+          const id = `${Date.now()}.${ext(path)}`, dir = `${await shellAppHome()}/${PREVIEW}`;
           const r = await exec("sh", ["-c", 'mkdir -p "$1" && rm -f "$1"/* && cp -- "$2" "$1/$3"', "sh", dir, path, id]);
           preview = r.code === 0 ? { kind, image: `${PREVIEW}/${id}` } : { error: r.stderr.trim() || "Cannot copy this image" };
         } else if (file.size > 4 * MAX_TEXT) {

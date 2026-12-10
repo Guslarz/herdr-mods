@@ -3,6 +3,17 @@ import { v_flex, h_flex, InputState, Input, TextareaState, Textarea, Scrollbar, 
 import { languageOf, tokenize, syntaxColors } from "./syntax.js";
 import { spaces, panes, focused, exec, readTextFile, writeTextFile, watchFolder, theme, settings, window, agents, hc, shared, setShared, notify, appHome } from "herdr";
 
+// Herdr on Windows keeps its mods outside the WSL environment used by exec().
+async function shellAppHome() {
+  const path = appHome();
+  if (!/^[a-z]:[\\/]/i.test(path)) return path;
+  const result = await exec("wslpath", ["-u", path]);
+  if (result.code !== 0 || !result.stdout.trim()) {
+    throw new Error(result.stderr.trim() || "Cannot locate the Herdr app folder from WSL");
+  }
+  return result.stdout.trim();
+}
+
 const PAGE = 1000;
 const FOLD_AT = 20; // a directory with more changed files directly in it starts folded
 const thousands = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ",");
@@ -458,7 +469,7 @@ export default class Changes extends View {
       const before = added ? null : await headText(), after = deleted ? null : await diskText();
       if (before === null && after === null) return done({ path, sig, error: "Cannot preview this image (too large or unreadable)" });
       const id = `${Date.now()}`, dir = `${appHome()}/${PREVIEW}`;
-      await exec("sh", ["-c", 'mkdir -p "$1" && rm -f "$1"/*.png "$1"/*.svg', "sh", dir]);
+      await exec("sh", ["-c", 'mkdir -p "$1" && rm -f "$1"/*.png "$1"/*.svg', "sh", `${await shellAppHome()}/${PREVIEW}`]);
       const rendered = { path, sig, kind, id, ext: "svg" };
       for (const [name, text] of [["before", before], ["after", after]]) {
         if (text === null) continue;
@@ -486,7 +497,8 @@ export default class Changes extends View {
     const stat = await exec("stat", ["-c", "%Y %s", `${this.root}/${file.path}`]).catch(() => null);
     const sig = `${file.path}|${file.status}|${stat?.stdout.trim() ?? ""}`;
     if (this.preview?.sig === sig) return;
-    const r = await exec("sh", [`${appHome()}/mods/changes-review/image-diff.sh`, this.root, file.path, `${appHome()}/${PREVIEW}`, id,
+    const appDir = await shellAppHome();
+    const r = await exec("sh", [`${appDir}/mods/changes-review/image-diff.sh`, this.root, file.path, `${appDir}/${PREVIEW}`, id,
       added ? "0" : "1", file.status === "D" ? "0" : "1"], { timeout: 60000 });
     if (!this.current(context) || this.open !== file.path) return;
     const info = {};

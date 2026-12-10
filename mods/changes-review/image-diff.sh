@@ -3,6 +3,12 @@
 # and a pixel difference, as PNGs in <out>. Prints "before W H", "after W H", "diff N" lines.
 # Usage: image-diff.sh <repo root> <path in repo> <out dir> <id> <before: 1|0> <after: 1|0>
 set -u
+for tool in convert identify compare; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "ImageMagick is required ($tool is missing)" >&2
+    exit 1
+  fi
+done
 root=$1 path=$2 out=$3 id=$4 want_before=$5 want_after=$6
 ext=$(printf '%s' "${path##*.}" | tr 'A-Z' 'a-z')
 mkdir -p "$out" && rm -f "$out"/*.png "$out"/*.svg

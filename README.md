@@ -28,6 +28,8 @@ Oba przyjmują `--dry-run` i używają `rsync --checksum`. Katalog herdr-app: `$
 - `install.sh` usuwa z katalogu moda w herdr-app pliki, których nie ma w repo (`--delete`), a każdy nadpisany lub usunięty plik przenosi do `~/.config/herdr-app/data/herdr-app-mods-backup/<data i godzina>/`.
 - `sync.sh` usuwa z katalogu moda w repo pliki, których nie ma w herdr-app; `README.md` i `gpui-kit.d.ts` pomija w obu kierunkach. Na końcu pokazuje `git status`.
 
+Na Windows z Herdr skonfigurowanym do pracy w WSL uruchom skrypty instalacji i synchronizacji w tej samej dystrybucji. Ustaw `HERDR_APP_HOME` na linuksową ścieżkę do katalogu konfiguracji Windows, np. `/mnt/c/Users/<użytkownik>/.config/herdr-app`. Zależności modów zainstaluj w WSL.
+
 Po instalacji wybierz layout `main-review` (`ctrl-shift-l` albo paleta → Switch layout).
 
 ## Wymagania
