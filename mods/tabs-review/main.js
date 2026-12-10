@@ -83,6 +83,10 @@ export default class Tabs extends View {
   syncPanel(space, panel, body, enabled) {
     if (!space || !panel) return;
     const now = panel.hidden ? null : body?.active ?? null;
+    if (now === "scratchpads" && !enabled.includes("scratchpads")) {
+      run("layout.hide", { id: "panel" });
+      return;
+    }
     if (space.id !== this.space) {
       const first = this.space === undefined;
       this.space = space.id; this.pending = null;
@@ -149,9 +153,8 @@ export default class Tabs extends View {
       ? Math.max(10, (root.traffic_lights[0] + 64) / settings().zoom - (sidebar?.hidden ? 0 : sidebar?.size?.px ?? 0))
       : 10;
     const panel = find(root, "panel"), body = find(root, "panel-body");
-    const enabled = [...(shared("workspace.panels") ?? ["files", "changes"])];
-    // Local: the Scratchpad button shows whenever the layout's panel stack has a "scratchpads" block.
-    if (find(body, "scratchpads") && !enabled.includes("scratchpads")) enabled.push("scratchpads");
+    const enabled = (shared("workspace.panels") ?? ["files", "changes"]).filter(id => id !== "scratchpads");
+    if (this.defaultAgent === "claude" && find(body, "scratchpads")) enabled.push("scratchpads");
     this.syncPanel(space, panel, body, enabled);
     const panelButton = (id, label, icon) => {
       const on = panel && !panel.hidden && body?.active === id;
