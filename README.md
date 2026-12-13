@@ -32,10 +32,14 @@ Na Windows z Herdr skonfigurowanym do pracy w WSL uruchom skrypty instalacji i s
 
 Po instalacji wybierz layout `main-review` (`ctrl-shift-l` albo paleta → Switch layout).
 
+## Revive
+
+`install.sh` pobiera Revive v0.14.4 z GitHuba do `mods/revive` w katalogu konfiguracji Herdr, jeśli ten mod jeszcze tam nie istnieje. `--dry-run` pokazuje plan pobrania. Po instalacji mod jest dostępny z paska kart. Automatyczne wznawianie wymaga osobnego [skonfigurowania hooków](https://github.com/dmazlum/herdr-revive#install). W konfiguracji Windows + WSL uruchom instalator hooków w dystrybucji WSL, podając ścieżkę WSL do pliku `revive.mjs` w katalogu Herdr na Windows.
+
 ## Wymagania
 
 - `rsync` — `install.sh`, `sync.sh`.
-- `git` — panel Changes.
+- `git` — panel Changes i pobranie Revive.
 - ImageMagick (`convert`, `identify`) — podgląd obrazów przed/po/różnica w `changes-review` (`image-diff.sh`). Bez niego podgląd PNG/JPG nie działa; SVG wyświetla się natywnie.
 - `python3` — `mods/scratchpads/resolve.sh`.
 - Linux z `/proc` — powiązanie terminala z sesją Claude Code w `scratchpads`.

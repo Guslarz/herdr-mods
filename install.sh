@@ -9,6 +9,22 @@ dry=""
 [ "${1:-}" = "--dry-run" ] && dry="--dry-run"
 backup="$target/data/herdr-app-mods-backup/$(date +%Y%m%d-%H%M%S)"
 
+revive="$target/mods/revive"
+if [ ! -e "$revive" ] && [ ! -L "$revive" ]; then
+  revive_version=v0.14.4
+  echo "Revive $revive_version: instalacja z GitHub do $revive"
+  if [ -z "$dry" ]; then
+    stage=$(mktemp -d "$target/.revive-install.XXXXXX")
+    trap 'rm -rf -- "$stage"' EXIT
+    trap 'exit 1' HUP INT TERM
+    git clone --quiet --depth 1 --branch "$revive_version" \
+      https://github.com/dmazlum/herdr-revive.git "$stage/source"
+    cp "$stage/source/LICENSE" "$stage/source/mods/revive/"
+    mkdir -p "$target/mods"
+    mv -nT -- "$stage/source/mods/revive" "$revive"
+  fi
+fi
+
 for m in $MODS; do
   # Symlink z wcześniejszej wersji skryptu: zastąp go katalogiem (hot reload nie śledzi symlinków).
   if [ -L "$target/mods/$m" ] && [ -z "$dry" ]; then rm "$target/mods/$m"; fi
